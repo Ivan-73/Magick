@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0b0e">
+<meta name="color-scheme" content="dark">
+<title>Памятка · конвертация фото → WebP</title>
+<style>
+:root{
+  --bg:#0a0b0e; --panel:#0f1115; --surface:#14171d;
+  --line:rgba(255,255,255,.075); --line-strong:rgba(255,255,255,.15);
+  --text:#f3f4f6; --muted:#9ca3af;
+  --accent:#9945FF; --accent-soft:rgba(153,69,255,.13); --accent-2:#2DE1C2;
+  --warn:#ffb020; --ok:#2DE1C2; --err:#ff6b6b;
+  --sans:"Inter","Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);color:var(--text);line-height:1.7;
+  background:
+    radial-gradient(900px 520px at 88% -8%, rgba(153,69,255,.16), transparent 62%),
+    radial-gradient(760px 460px at -5% 108%, rgba(45,225,194,.09), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  padding:32px 16px 64px;
+}
+.page{max-width:1080px;margin:0 auto;
+  background:linear-gradient(180deg,#0f1115,#0c0e13);
+  border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:0 50px 120px rgba(0,0,0,.65);
+}
+.topbar{
+  position:relative;display:flex;align-items:center;gap:16px;
+  padding:22px clamp(20px,5vw,48px);
+  background:linear-gradient(180deg,#0f1115,#0d0f14);
+  border-bottom:1px solid var(--line);
+}
+.brand-name{font-size:clamp(18px,2.4vw,23px);font-weight:650;color:#fff}
+.brand-sub{display:block;margin-top:4px;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.topbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent) 22%,var(--accent-2) 78%,transparent);}
+main{padding:0 0 40px}
+.sec{padding:clamp(28px,4vw,44px) clamp(20px,5vw,48px);border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-strong),transparent)}
+.sec-idx{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--accent);
+  padding:5px 9px;border:1px solid var(--accent-soft);border-radius:999px;background:var(--accent-soft)}
+h2{font-size:clamp(20px,2.5vw,26px);font-weight:650;line-height:1.35}
+h3{font-size:16px;font-weight:600;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+h3::before{content:"";width:16px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));flex:0 0 auto}
+p{font-size:15px;color:var(--muted);margin-bottom:10px}
+p:last-child{margin-bottom:0}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.hint b{color:var(--text);font-weight:600}
+.warn{color:var(--warn);font-weight:600}
+
+/* поля */
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:16px 0}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;letter-spacing:.08em;color:var(--muted);font-family:var(--mono)}
+.field input, .field select{
+  font-family:var(--mono);font-size:13px;color:var(--text);
+  background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;
+  padding:10px 12px;outline:none;
+}
+.field input:focus, .field select:focus{border-color:var(--accent)}
+.field .row{display:flex;gap:8px}
+.field .row input{flex:1;min-width:0}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 16px;border-radius:10px;border:1px solid var(--line-strong);
+  background:var(--surface);color:var(--text);font-size:13px;font-weight:600;
+  cursor:pointer;transition:border-color .2s, color .2s, background .2s;
+  font-family:var(--sans);
+}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn.copied{border-color:var(--accent-2);color:var(--accent-2)}
+.btn.mini{padding:6px 10px;font-size:12px}
+
+/* код */
+.code{
+  position:relative;
+  background:#0c0e13;border:1px solid var(--line);border-radius:12px;
+  padding:14px 90px 14px 16px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.65;color:#d7dbe2;
+  overflow-x:auto;white-space:pre;
+}
+.code-actions{
+  position:absolute;top:10px;right:10px;display:flex;gap:6px;
+}
+.code .tag{
+  position:absolute;top:10px;left:14px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  color:var(--accent-2);text-transform:uppercase;
+}
+.code.with-tag{padding-top:34px}
+
+/* результаты */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+}
+.card b{display:block;font-family:var(--mono);font-size:18px;color:var(--accent-2);line-height:1.2}
+.card span{display:block;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.card.err b{color:var(--err)}
+
+/* checklist */
+.check{list-style:none;display:grid;gap:10px;margin-top:8px}
+.check li{position:relative;padding-left:34px;font-size:14px;color:#c9ced6;line-height:1.7}
+.check li::before{
+  content:"";position:absolute;left:0;top:3px;width:20px;height:20px;
+  border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);
+}
+.check li.done::before{
+  background:var(--accent);border-color:var(--accent);
+}
+.check li.done::after{
+  content:"✓";position:absolute;left:5px;top:0;color:#fff;font-size:14px;font-weight:700;
+}
+.check li{cursor:pointer;user-select:none}
+.check li b{color:var(--text);font-weight:600}
+
+@media (max-width:640px){
+  body{padding:0 0 40px}
+  .page{border:0;border-radius:0}
+  .code{font-size:11.5px;padding:12px 70px 12px 12px}
+  .code.with-tag{padding-top:32px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="brand-name">Памятка · конвертация фото → WebP</div>
+      <span class="brand-sub">RightNow / Ruiba Trade · порядок шагов как в работе</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- 0. ПЕРЕМЕННЫЕ -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-idx">0</span><h2>Пути и параметры (заполни один раз — подставится везде)</h2></div>
+      <div class="form">
+        <div class="field">
+          <label>Папка с исходниками (SOURCE)</label>
+          <div class="row">
+            <input id="src" placeholder="I:\...\Каталоги\ЗРА\ExaL\ФОТО" value="">
+            <button class="btn mini" data-copy-input="src">Копировать</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Папка RU (куда класть WebP)</label>
+          <div class="row">
+            <input id="ru" placeholder="I:\...\ExaL\RU" value="">
+            <button class="btn mini" data-copy-input="ru">Копировать</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Папка CN (копия RU)</label>
+          <div class="row">
+            <input id="cn" placeholder="I:\...\ExaL\CN" value="">
+            <button class="btn mini" data-copy-input="cn">Копировать</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Префикс выходных файлов (необязательно)</label>
+          <input id="prefix" placeholder="напр. B- или metal- (пусто — как в источнике)">
+        </div>
+        <div class="field">
+          <label>Desktop — длинная сторона, px</label>
+          <input id="dSize" value="1600">
+        </div>
+        <div class="field">
+          <label>Desktop — качество</label>
+          <input id="dQ" value="80">
+        </div>
+        <div class="field">
+          <label>Mobile — длинная сторона, px</label>
+          <input id="mSize" value="800">
+        </div>
+        <div class="field">
+          <label>Mobile — качество</label>
+          <input id="mQ" value="75">
+        </div>
+      </div>
+      <p class="hint">Все команды ниже подставляют эти значения автоматически. <b>Копируй кнопкой</b> у блока — в буфере окажется уже подставленный текст.</p>
+    </section>
+
+    <!-- 1. ПРОВЕРКА ПАПКИ -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-idx">1</span><h2>Проверка исходной папки</h2></div>
+      <div class="code with-tag"><span class="tag">PowerShell</span><button class="btn mini copy-btn">Копировать</button><span class="cmd" data-cmd="step1"></span></div>
+      <p class="hint">Смотрим: сколько файлов, какие расширения, вес. Убеждаемся, что <b>все JPG/PNG</b> — то, что нужно. Если есть пары jpg+png одного имени — берём PNG как источник (или JPG, если PNG нет).</p>
+    </section>
+
+    <!-- 2. КОНВЕРТАЦИЯ -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-idx">2</span><h2>Конвертация в WebP (desktop + mobile) и копия RU → CN</h2></div>
+      <div class="code with-tag"><span class="tag">PowerShell</span><button class="btn mini copy-btn">Копировать</button><span class="cmd" data-cmd="step2"></span></div>
+      <p class="hint">Скрипт создаёт <b>RU\WebP\desktop</b>, <b>RU\WebP\mobile</b>, <b>CN\WebP\desktop</b>, <b>CN\WebP\mobile</b>, сжимает каждый исходник в два размера, копирует в CN.</p>
+    </section>
+
+    <!-- 3. ПРОВЕРКА РЕЗУЛЬТАТА -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-idx">3</span><h2>Проверка результата</h2></div>
+      <div class="code with-tag"><span class="tag">PowerShell</span><button class="btn mini copy-btn">Копировать</button><span class="cmd" data-cmd="step3"></span></div>
+      <p class="hint">Должно быть по <b>N файлов</b> в каждом из 4 наборов (desktop/mobile × RU/CN), веса — сопоставимы.</p>
+    </section>
+
+    <!-- 4. КОНСОЛИДАЦИЯ -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-idx">4</span><h2>Консолидация (если фото пришли из разных подпапок)</h2></div>
+      <p>Когда разделы A/B/C лежат в разных папках (Hartmann/ExaL/VALLAND) и надо собрать всё в одну <b>RU\WebP\</b> и <b>CN\WebP\</b>:</p>
+      <div class="form">
+        <div class="field">
+          <label>Источники (через ; — путь;путь;путь)</label>
+          <input id="sources" placeholder="I:\...\Hartmann Valves\RU\WebP;I:\...\ExaL\RU\WebP;I:\...\VALLAND\RU\WebP">
+        </div>
+        <div class="field">
+          <label>Куда собрать (target)</label>
+          <input id="target" placeholder="I:\...\ЗРА\RU\WebP">
+        </div>
+      </div>
+      <div class="code with-tag"><span class="tag">PowerShell</span><button class="btn mini copy-btn">Копировать</button><span class="cmd" data-cmd="step4"></span></div>
+      <p class="hint">Проверь: если в целевую папку попали <span class="warn">не все</span> префиксы (например, только B-* и С-*, а А-* нет) — значит, у одного из источников путь отличается. Проверь каждый источник отдельно (шаг 1).</p>
+    </section>
+
+    <!-- 5. ПРОВЕРКА КИРИЛЛИЦЫ -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-idx">5</span><h2>Проверка букв в именах (кириллица vs латиница)</h2></div>
+      <p>Это критично для HTML: <b>А</b> и <b>С</b> могут быть как кириллицей, так и латиницей, визуально не отличить. В путях для HTML буква должна совпадать с файлом.</p>
+      <div class="code with-tag"><span class="tag">PowerShell</span><button class="btn mini copy-btn">Копировать</button><span class="cmd" data-cmd="step5"></span></div>
+      <p class="hint">Расшифровка кодов: <b>U+0410</b> = кириллица А, <b>U+0041</b> = латиница A, <b>U+0421</b> = кириллица С, <b>U+0043</b> = латиница C, <b>U+0042</b> = латиница B.</p>
+    </section>
+
+    <!-- 6. ЧЕКЛИСТ -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-idx">6</span><h2>Чеклист перед HTML</h2></div>
+      <ul class="check" id="checklist">
+        <li><b>Шаг 1</b> — исходники проверены, типы файлов понятны.</li>
+        <li><b>Шаг 2</b> — WebP сгенерированы в RU\WebP\{desktop,mobile}, копия в CN.</li>
+        <li><b>Шаг 3</b> — количество файлов совпало: N desktop + N mobile в RU, столько же в CN.</li>
+        <li><b>Шаг 4</b> — если источники разрознены, всё сведено в одну папку.</li>
+        <li><b>Шаг 5</b> — буквы в именах определены (кириллица/латиница) — их и писать в HTML.</li>
+        <li><b>Шаг 6</b> — префикс фото ↔ раздел текста: A→А-*, B→B-*, C→С-* (или как в текущем проекте).</li>
+        <li><b>Шаг 7</b> — в HTML: <code>&lt;picture&gt;</code> + <code>&lt;source media="(max-width:820px)" srcset="WebP/mobile/...">&lt;img src="WebP/desktop/..."&gt;</code></li>
+        <li><b>Шаг 8</b> — в HTML пути относительные (<code>WebP/...</code>), без ведущего слэша.</li>
+        <li><b>Шаг 9</b> — <code>logo.png</code> лежит рядом с <code>index.html</code>.</li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   Подстановка переменных в команды
+   ========================================================= */
+
+function val(id){ return (document.getElementById(id)?.value || '').trim(); }
+
+/* Экранируем одинарные кавычки в значениях — иначе PowerShell-строка порвётся */
+function q(s){ return (s || '').replace(/'/g, "''"); }
+
+const builders = {
+  step1: () => {
+    const src = q(val('src'));
+    return `Get-ChildItem -LiteralPath '${src}' -Recurse | Select-Object FullName, @{n='KB';e={[math]::Round($_.Length/1KB,1)}}, @{n='Type';e={if($_.PSIsContainer){'DIR'}else{$_.Extension}}} | Format-Table -AutoSize`;
+  },
+  step2: () => {
+    const src = q(val('src'));
+    const ru  = q(val('ru'));
+    const cn  = q(val('cn'));
+    const ds  = val('dSize') || '1600';
+    const dq  = val('dQ')    || '80';
+    const ms  = val('mSize') || '800';
+    const mq  = val('mQ')    || '75';
+    const pref = val('prefix');
+    /* если префикс задан — переименовываем по шаблону; иначе — сохраняем имя */
+    const nameExpr = pref
+      ? `$i=0; $name = ($prefix + (++$i) + '.webp')`
+      : `$name = $_.BaseName + '.webp'`;
+    const initPrefix = pref ? `$prefix = '${q(pref)}'\n$i = 0\n` : '';
+    return `${initPrefix}$src = '${src}'
+$ru  = '${ru}\\WebP'
+$cn  = '${cn}\\WebP'
+foreach ($p in @($ru,$cn)) {
+  New-Item -ItemType Directory -Force -Path (Join-Path $p 'desktop') | Out-Null
+  New-Item -ItemType Directory -Force -Path (Join-Path $p 'mobile')  | Out-Null
+}
+Get-ChildItem -LiteralPath $src -File | Where-Object { $_.Extension -in '.jpg','.jpeg','.png' } | Sort-Object Name | ForEach-Object {
+  ${nameExpr}
+  magick "$($_.FullName)" -strip -resize '${ds}x${ds}>' -quality ${dq} (Join-Path $ru "desktop\\$name")
+  magick "$($_.FullName)" -strip -resize '${ms}x${ms}>' -quality ${mq} (Join-Path $ru "mobile\\$name")
+  Copy-Item -LiteralPath (Join-Path $ru "desktop\\$name") -Destination (Join-Path $cn "desktop\\$name") -Force
+  Copy-Item -LiteralPath (Join-Path $ru "mobile\\$name")  -Destination (Join-Path $cn "mobile\\$name")  -Force
+}`;
+  },
+  step3: () => {
+    const ru = q(val('ru'));
+    const cn = q(val('cn'));
+    return `$ru = '${ru}\\WebP'
+$cn = '${cn}\\WebP'
+@($ru,$cn) | ForEach-Object {
+  $p = $_
+  'desktop','mobile' | ForEach-Object {
+    $v = $_
+    $f = Get-ChildItem -LiteralPath (Join-Path $p $v) -File -Filter *.webp -ErrorAction SilentlyContinue
+    [PSCustomObject]@{
+      Folder  = "$p\\$v"
+      Count   = $f.Count
+      TotalKB = [math]::Round(($f | Measure-Object Length -Sum).Sum/1KB,1)
+      MaxKB   = [math]::Round(($f | Measure-Object Length -Maximum).Maximum/1KB,1)
+    }
+  }
+} | Format-Table -AutoSize`;
+  },
+  step4: () => {
+    const sourcesRaw = val('sources') || '';
+    const target = q(val('target'));
+    const sources = sourcesRaw.split(';').map(s => s.trim()).filter(Boolean);
+    if (!sources.length) {
+      return `# Впиши в поле "Источники" пути через ; и нажми «Копировать» снова`;
+    }
+    const list = sources.map(s => `  '${q(s)}'`).join(',\n');
+    return `$target = '${target}'
+$sources = @(
+${list}
+)
+foreach ($v in 'desktop','mobile') {
+  New-Item -ItemType Directory -Force -Path (Join-Path $target $v) | Out-Null
+}
+foreach ($s in $sources) {
+  foreach ($v in 'desktop','mobile') {
+    Get-ChildItem -LiteralPath (Join-Path $s $v) -File -Filter *.webp -ErrorAction SilentlyContinue | ForEach-Object {
+      Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $target "$v\\$($_.Name)") -Force
+    }
+  }
+}
+'desktop','mobile' | ForEach-Object {
+  $v = $_
+  $f = Get-ChildItem -LiteralPath (Join-Path $target $v) -File -Filter *.webp
+  [PSCustomObject]@{
+    Folder  = "$target\\$v"
+    Count   = $f.Count
+    TotalKB = [math]::Round(($f | Measure-Object Length -Sum).Sum/1KB,1)
+  }
+} | Format-Table -AutoSize`;
+  },
+  step5: () => {
+    const ru = q(val('ru'));
+    return `Get-ChildItem -LiteralPath '${ru}\\WebP\\desktop' -File -Filter *.webp |
+  Select-Object @{n='Name';e={$_.Name}}, @{n='Codes';e={(($_.BaseName.Substring(0,1).ToCharArray() | ForEach-Object { "U+{0:X4}" -f [int]$_ }) -join ', ')}} |
+  Sort-Object Name | Format-Table -AutoSize`;
+  }
+};
+
+/* =========================================================
+   Рендер + копирование
+   ========================================================= */
+
+function renderAll(){
+  document.querySelectorAll('.cmd').forEach(el => {
+    const key = el.dataset.cmd;
+    if (builders[key]) {
+      const text = builders[key]();
+      el.textContent = text;
+      const btn = el.parentElement.querySelector('.copy-btn');
+      if (btn) btn.dataset.copy = text;
+    }
+  });
+}
+
+renderAll();
+
+document.addEventListener('input', (e) => {
+  if (e.target.matches('input, select')) renderAll();
+});
+
+/* Копирование */
+async function copyText(text, btn){
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+    }
+    const orig = btn.textContent;
+    btn.textContent = 'Скопировано ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1600);
+  } catch (err) {
+    btn.textContent = 'Ошибка';
+    setTimeout(() => { btn.textContent = 'Копировать'; }, 1600);
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.copy-btn');
+  if (b && b.dataset.copy) {
+    copyText(b.dataset.copy, b);
+    return;
+  }
+  const ib = e.target.closest('[data-copy-input]');
+  if (ib) {
+    const id = ib.dataset.copyInput;
+    const v = val(id);
+    if (v) copyText(v, ib);
+  }
+});
+
+/* Чеклист — клик = переключить */
+document.getElementById('checklist').addEventListener('click', (e) => {
+  const li = e.target.closest('li');
+  if (!li) return;
+  li.classList.toggle('done');
+});
+</script>
+</body>
+</html>

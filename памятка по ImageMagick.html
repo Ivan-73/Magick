@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RightNow — памятка по ImageMagick (PowerShell)</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#161a22; --panel2:#1c2230; --code:#0b0e13;
+    --text:#f3f4f6; --muted:#9ca3af; --accent:#9945FF; --accent2:#b06bff;
+    --ok:#34d399; --warn:#fbbf24; --err:#f87171; --line:rgba(255,255,255,.09);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;
+  }
+  .layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+  @media (max-width:880px){.layout{grid-template-columns:1fr} nav{position:static !important;height:auto !important;border-right:none !important;border-bottom:1px solid var(--line)}}
+
+  nav{
+    position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+    background:#0c0f14;border-right:1px solid var(--line);padding:22px 16px;
+  }
+  nav .brand{font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
+  nav .brand span{color:var(--accent)}
+  nav .meta{color:var(--muted);font-size:12px;margin:0 0 20px}
+  nav a{display:block;color:var(--muted);text-decoration:none;padding:6px 8px;border-radius:6px;font-size:13.5px}
+  nav a:hover{color:var(--text);background:var(--panel2)}
+  nav .group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#6b7280;margin:16px 0 6px;padding-left:8px}
+
+  main{padding:36px 40px 96px;max-width:920px}
+  @media (max-width:880px){main{padding:24px 16px 64px}}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 26px}
+  h2{font-size:18px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+  h3{font-size:13px;margin:22px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  p{margin:8px 0}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+
+  code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+  .inline{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px;color:var(--accent2)}
+
+  .cmd{position:relative;background:var(--code);border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+  .cmd pre{margin:0;padding:13px 110px 13px 14px;overflow-x:auto;font-size:13px;line-height:1.55;color:#d7dbe3;white-space:pre-wrap;word-break:break-word}
+  .copy{position:absolute;top:8px;right:8px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer;transition:.15s}
+  .copy:hover{color:var(--text);border-color:var(--accent)}
+  .copy.done{color:var(--ok);border-color:var(--ok)}
+
+  .note{border-left:3px solid var(--accent);background:rgba(153,69,255,.07);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14px}
+  .warn{border-left:3px solid var(--warn);background:rgba(251,191,36,.07);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14px}
+  .err{border-left:3px solid var(--err);background:rgba(248,113,113,.07);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14px}
+
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  td code{color:var(--accent2);font-size:13px}
+  ul{margin:8px 0;padding-left:20px}
+  li{margin:4px 0}
+  footer{margin-top:56px;color:var(--muted);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <p class="brand">Right<span>Now</span> · magick</p>
+  <p class="meta">PowerShell · Windows<br/>Папка: <code>C:\Users\FLTP\Desktop\magick</code></p>
+
+  <a href="#quick">Быстрый старт</a>
+
+  <div class="group">Основы</div>
+  <a href="#diagnostics">Диагностика и инфо</a>
+  <a href="#convert">Конвертация и ресайз</a>
+  <a href="#crop">Обрезка и кадрирование</a>
+
+  <div class="group">Работа с фоном</div>
+  <a href="#transparency">Прозрачность (фон)</a>
+  <a href="#mask">Сложная маска (бык)</a>
+
+  <div class="group">Пакетная обработка</div>
+  <a href="#mogrify">Mogrify (массово)</a>
+
+  <div class="group">Документы и Анимация</div>
+  <a href="#pdf">Работа с PDF</a>
+  <a href="#gif">Создание GIF</a>
+
+  <div class="group">Справка</div>
+  <a href="#errors">Ошибки PowerShell</a>
+  <a href="#tools">Полезные сервисы</a>
+</nav>
+
+<main>
+
+<h1>RightNow <span>·</span> памятка по ImageMagick</h1>
+<p class="sub">Все команды — для PowerShell. У каждой команды справа — кнопка <b>Копировать</b>. Рабочая папка: <code>C:\Users\FLTP\Desktop\magick</code>.</p>
+
+<!-- ============================ QUICK ============================ -->
+<h2 id="quick">Быстрый старт</h2>
+<div class="card">
+  <p>Проверка версии и поддерживаемых форматов:</p>
+  <div class="cmd"><pre>magick -version</pre><button class="copy">Копировать</button></div>
+  <div class="cmd"><pre>magick -list format | Select-String "PDF|WEBP|PNG"</pre><button class="copy">Копировать</button></div>
+</div>
+
+<!-- ============================ DIAGNOSTICS ============================ -->
+<h2 id="diagnostics">Диагностика и инфо</h2>
+<p>Узнать точный формат, размер и наличие альфа-канала (прозрачности):</p>
+<div class="cmd"><pre>magick identify -format "Format: %m\nWidth: %w\nHeight: %h\nChannels: %[channels]\n" "C:\Users\FLTP\Desktop\magick\input.png"</pre><button class="copy">Копировать</button></div>
+<div class="note">
+  Если в <code>Channels</code> есть буква <b>a</b> (например, <code>srgba</code>) — прозрачность есть. Если <code>srgb</code> — прозрачности нет.
+</div>
+
+<!-- ============================ CONVERT ============================ -->
+<h2 id="convert">Конвертация и ресайз</h2>
+<p>PNG в WEBP с изменением размера (как для сайта):</p>
+<div class="cmd"><pre>magick "C:\Users\FLTP\Desktop\magick\input.png" -resize 1280x1920 -quality 85 "C:\Users\FLTP\Desktop\magick\output.webp"</pre><button class="copy">Копировать</button></div>
+
+<p>WEBP в PNG без изменения размера:</p>
+<div class="cmd"><pre>magick "C:\Users\FLTP\Desktop\magick\input.webp" "C:\Users\FLTP\Desktop\magick\output.png"</pre><button class="copy">Копировать</button></div>
+
+<p>Уменьшить только ширину до 800 пикселей (высота подстроится автоматически):</p>
+<div class="cmd"><pre>magick "C:\Users\FLTP\Desktop\magick\input.jpg" -resize 800x "C:\Users\FLTP\Desktop\magick\output.jpg"</pre><button class="copy">Копировать</button></div>
+
+<!-- ============================ CROP ============================ -->
+<h2 id="crop">Обрезка и кадрирование</h2>
+<p>Обрезать по центру до размера 800x800:</p>
+<div class="cmd"><pre>magick "C:\Users\FLTP\Desktop\magick\input.jpg" -gravity center -crop 800x800+0+0 "C:\Users\FLTP\Desktop\magick\output.jpg"</pre><button class="copy">Копировать</button></div>
+
+<p>Умная обрезка под квадрат (убирает лишнее, не искажая пропорции):</p>
+<div class="cmd"><pre>magick "C:\Users\FLTP\Desktop\magick\input.jpg" -resize 1000x1000^ -gravity center -extent 1000x1000 "C:\Users\FLTP\Desktop\magick\output.jpg"</pre><button class="copy">Копировать</button></div>
+
+<!-- ============================ TRANSPARENCY ============================ -->
+<h2 id="transparency">Прозрачность (фон)</h2>
+<p>Удалить сплошной белый фон:</p>
+<div class="cmd"><pre>magick "C:\Users\FLTP\Desktop\magick\input.png" -fuzz 5% -transparent white "C:\Users\FLTP\Desktop\magick\output.png"</pre><button class="copy">Копировать</button></div>
+
+<p>Удалить сплошной черный фон:</p>
+<div class="cmd"><pre>magick "C:\Users\FLTP\Desktop\magick\input.png" -fuzz 5% -transparent black "C:\Users\FLTP\Desktop\magick\output.png"</pre><button class="copy">Копировать</button></div>
+
+<div class="warn">
+  <b>Важно:</b> <code>-transparent</code> работает только если фон <b>однотонный</b>. Если на фоне есть градиент или тени (как у быка), этот метод испортит объект. Для сложных случаев используйте раздел «Сложная маска» или онлайн-сервисы из раздела «Полезные сервисы».
+</div>
+
+<!-- ============================ MASK ============================ -->
+<h2 id="mask">Сложная маска (бык)</h2>
+<p>Когда фон и объект имеют похожие цвета, используется маска по яркости. Делается в два шага.</p>
+<p><b>Шаг 1:</b> Создать маску (черно-белое изображение):</p>
+<div class="cmd"><pre>magick "C:\Users\FLTP\Desktop\magick\input.png" -colorspace gray -blur 0x2 -level 10%,30% -negate "C:\Users\FLTP\Desktop\magick\mask.png"</pre><button class="copy">Копировать</button></div>
+<p><b>Шаг 2:</b> Применить маску к оригиналу:</p>
+<div class="cmd"><pre>magick "C:\Users\FLTP\Desktop\magick\input.png" "C:\Users\FLTP\Desktop\magick\mask.png" -alpha off -compose CopyOpacity -composite "C:\Users\FLTP\Desktop\magick\output.png"</pre><button class="copy">Копировать</button></div>
+
+<!-- ============================ MOGRIFY ============================ -->
+<h2 id="mogrify">Пакетная обработка (mogrify)</h2>
+<div class="err">
+  <b>Осторожно!</b> Команда <code>mogrify</code> изменяет файлы <b>на месте</b> и перезаписывает оригиналы. Если ошибиться — исходники будут испорчены.
+</div>
+<p>Ресайз всех JPG в папке до 800x600 (оригиналы перезаписываются!):</p>
+<div class="cmd"><pre>magick mogrify -resize 800x600 "C:\Users\FLTP\Desktop\magick\*.jpg"</pre><button class="copy">Копировать</button></div>
+
+<p>Безопасный вариант: сохранить результаты в подпапку <code>resized</code>:</p>
+<div class="cmd"><pre>magick mogrify -resize 800x600 -path "C:\Users\FLTP\Desktop\magick\resized\" "C:\Users\FLTP\Desktop\magick\*.jpg"</pre><button class="copy">Копировать</button></div>
+
+<!-- ============================ PDF ============================ -->
+<h2 id="pdf">Работа с PDF</h2>
+<p>Объединить несколько PDF в один:</p>
+<div class="cmd"><pre>magick -density 300 "C:\Users\FLTP\Desktop\magick\file1.pdf" "C:\Users\FLTP\Desktop\magick\file2.pdf" "C:\Users\FLTP\Desktop\magick\merged.pdf"</pre><button class="copy">Копировать</button></div>
+
+<p>Конвертировать PDF в изображения (каждая страница — отдельный JPG):</p>
+<div class="cmd"><pre>magick -density 300 "C:\Users\FLTP\Desktop\magick\input.pdf" "C:\Users\FLTP\Desktop\magick\page-%03d.jpg"</pre><button class="copy">Копировать</button></div>
+
+<!-- ============================ GIF ============================ -->
+<h2 id="gif">Создание GIF</h2>
+<p>Собрать GIF из последовательности кадров (задержка 20 = 0.2 сек):</p>
+<div class="cmd"><pre>magick -delay 20 -loop 0 "C:\Users\FLTP\Desktop\magick\frame-*.png" "C:\Users\FLTP\Desktop\magick\animation.gif"</pre><button class="copy">Копировать</button></div>
+
+<!-- ============================ ERRORS ============================ -->
+<h2 id="errors">Ошибки PowerShell</h2>
+
+<div class="err">
+  <b><code>magick : Имя "magick" не распознано...</code></b><br/>
+  ImageMagick не добавлен в PATH. Переустановите программу и обязательно поставьте галочку <b>«Add application directory to your system path»</b>.
+</div>
+
+<div class="err">
+  <b><code>Отсутствует выражение после унарного оператора "+"</code></b><br/>
+  PowerShell не понимает скобки <code>()</code> и знак <code>+</code> как аргументы ImageMagick. Всегда разбивайте сложные команды на два шага или используйте промежуточные файлы (как в разделе «Сложная маска»).
+</div>
+
+<div class="err">
+  <b>Файл поврежден или весит 0 байт после <code>mogrify</code></b><br/>
+  Вы перезаписали оригинал и что-то пошло не так. Всегда используйте флаг <code>-path</code>, чтобы сохранять результат в другую папку, пока не убедитесь, что команда работает правильно.
+</div>
+
+<!-- ============================ TOOLS ============================ -->
+<h2 id="tools">Полезные сервисы</h2>
+<p>Если ImageMagick не справляется со сложным фоном или нужна специфическая форма:</p>
+<div class="card">
+  <ul>
+    <li><b>Grok (xAI)</b> — <a href="https://grok.com" target="_blank" style="color:var(--accent);">grok.com</a> <br/> Отлично справляется с удалением сложного фона по текстовому промту (как мы делали с быком).</li>
+    <li><b>Remove.bg</b> — <a href="https://www.remove.bg/ru" target="_blank" style="color:var(--accent);">remove.bg</a> <br/> Классический ИИ-сервис для быстрого удаления фона с фотографий.</li>
+    <li><b>Canva (Круглая рамка)</b> — <a href="https://www.canva.com/features/circle-crop/" target="_blank" style="color:var(--accent);">canva.com</a> <br/> Позволяет быстро обрезать фото под круг для аватарок.</li>
+    <li><b>ImageOnline (Circle Crop)</b> — <a href="https://crop-circle.imageonline.co/" target="_blank" style="color:var(--accent);">crop-circle.imageonline.co</a> <br/> Простой и бесплатный инструмент для создания фото в круглом фоне.</li>
+  </ul>
+</div>
+
+<footer>RightNow · внутренняя техническая памятка · не публиковать</footer>
+
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.copy').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = btn.parentElement.querySelector('pre').innerText;
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = 'Скопировано';
+      btn.classList.add('done');
+      setTimeout(function () { btn.textContent = old; btn.classList.remove('done'); }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    } else {
+      fallback(text, done);
+    }
+  });
+});
+function fallback(text, done) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>

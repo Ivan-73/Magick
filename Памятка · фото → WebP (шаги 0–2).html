@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0b0e">
+<meta name="color-scheme" content="dark">
+<title>Памятка · фото → WebP · приборы неразрушающего контроля</title>
+<style>
+:root{
+  --bg:#0a0b0e; --panel:#0f1115; --surface:#14171d;
+  --line:rgba(255,255,255,.075); --line-strong:rgba(255,255,255,.15);
+  --text:#f3f4f6; --muted:#9ca3af;
+  --accent:#9945FF; --accent-soft:rgba(153,69,255,.13); --accent-2:#2DE1C2;
+  --sans:"Inter","Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);color:var(--text);line-height:1.8;
+  background:
+    radial-gradient(900px 520px at 88% -8%, rgba(153,69,255,.16), transparent 62%),
+    radial-gradient(760px 460px at -5% 108%, rgba(45,225,194,.09), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  padding:32px 16px 64px;
+}
+.page{max-width:1080px;margin:0 auto;
+  background:linear-gradient(180deg,#0f1115,#0c0e13);
+  border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:0 50px 120px rgba(0,0,0,.65);
+}
+.topbar{
+  position:relative;display:flex;align-items:center;gap:16px;
+  padding:22px clamp(20px,5vw,48px);
+  background:linear-gradient(180deg,#0f1115,#0d0f14);
+  border-bottom:1px solid var(--line);
+}
+.brand-name{font-size:clamp(18px,2.4vw,23px);font-weight:650;color:#fff}
+.brand-sub{display:block;margin-top:4px;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.topbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent) 22%,var(--accent-2) 78%,transparent);}
+main{padding:0 0 24px}
+.sec{padding:clamp(28px,4vw,44px) clamp(20px,5vw,48px);border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-strong),transparent)}
+.sec-idx{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--accent);
+  padding:5px 9px;border:1px solid var(--accent-soft);border-radius:999px;background:var(--accent-soft)}
+h2{font-size:clamp(20px,2.5vw,26px);font-weight:650;line-height:1.35}
+h3{font-size:16px;font-weight:600;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+h3::before{content:"";width:16px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));flex:0 0 auto}
+p{font-size:15px;color:var(--muted);margin-bottom:12px}
+p:last-child{margin-bottom:0}
+.hint{font-size:13.5px;color:var(--muted);margin-top:12px}
+.hint b{color:var(--text);font-weight:600}
+.warn{color:var(--accent-2);font-weight:600}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+thead th{background:var(--accent-soft);color:var(--accent);
+  font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+  font-weight:600;text-align:left;padding:11px 14px;border:1px solid var(--line);white-space:nowrap}
+tbody td{padding:10px 14px;border:1px solid var(--line);vertical-align:top;
+  font-size:13.5px;line-height:1.6;color:#d7dbe2}
+tbody td:first-child{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+tbody td.path{font-family:var(--mono);font-size:12px;color:var(--text);word-break:break-all}
+
+ul{list-style:none;display:grid;gap:8px;margin:10px 0 0}
+ul li{position:relative;padding-left:22px;font-size:14px;line-height:1.75;color:#c9ced6}
+ul li::before{content:"";position:absolute;left:0;top:.85em;
+  width:12px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+
+.note{
+  border-left:2px solid var(--accent-2);padding-left:14px;
+  font-size:14px;color:#c9ced6;margin-top:14px;line-height:1.75;
+}
+.note b{color:var(--text)}
+
+@media (max-width:640px){
+  body{padding:0 0 40px}
+  .page{border:0;border-radius:0}
+  .sec{padding:26px 20px}
+  table{font-size:12.5px}
+  tbody td{padding:9px 10px}
+  tbody td.path{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="brand-name">Памятка · конвертация фото → WebP</div>
+      <span class="brand-sub">Приборы неразрушающего контроля · CyberRuiXin</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ШАГ 0 -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-idx">0</span><h2>Заполняем переменные</h2></div>
+
+      <table>
+        <thead>
+          <tr><th>Поле</th><th>Значение</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>SOURCE</td>
+            <td class="path">I:\Two\потенциальные ПАРТНЕРЫ\ЧПУ\ПРИБОРЫ\CyberRuiXin - приборы неразрушающего контроля\Cyber Ruxin Product Images</td>
+          </tr>
+          <tr>
+            <td>RU</td>
+            <td class="path">I:\Two\ССЫЛКИ (и мои сайты)\САЙТ\ФОРМЫ (сайты)\Материалы для буклета\Каталоги\приборы неразрушающего контроля\RU</td>
+          </tr>
+          <tr>
+            <td>CN</td>
+            <td class="path">I:\Two\ССЫЛКИ (и мои сайты)\САЙТ\ФОРМЫ (сайты)\Материалы для буклета\Каталоги\приборы неразрушающего контроля\CN</td>
+          </tr>
+          <tr>
+            <td>Префикс</td>
+            <td>пусто — имена сохраняются как в источнике</td>
+          </tr>
+          <tr>
+            <td>Desktop</td>
+            <td>1600</td>
+          </tr>
+          <tr>
+            <td>Desktop качество</td>
+            <td>80</td>
+          </tr>
+          <tr>
+            <td>Mobile</td>
+            <td>800</td>
+          </tr>
+          <tr>
+            <td>Mobile качество</td>
+            <td>75</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        <b>Важно:</b> папки <b>RU</b> и <b>CN</b> внутри <b>…\приборы неразрушающего контроля\</b>
+        на этом шаге создавать не нужно — скрипт шага 2 сам их создаст
+        (<b>WebP\desktop</b>, <b>WebP\mobile</b> внутри каждой).
+      </div>
+    </section>
+
+    <!-- ШАГ 1 -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-idx">1</span><h2>Проверка исходной папки</h2></div>
+
+      <p>Нажми на памятке у блока «Шаг 1 — Проверка исходной папки» кнопку «Копировать», вставь в PowerShell, запусти. Пришли сюда вывод.</p>
+
+      <h3>Что нужно увидеть</h3>
+      <ul>
+        <li>сколько файлов;</li>
+        <li>какие расширения (<b>.jpg</b> / <b>.jpeg</b> / <b>.png</b>);</li>
+        <li>вес;</li>
+        <li>есть ли вложенные папки (если есть — потом расширять поиск рекурсивно).</li>
+      </ul>
+
+      <div class="note">
+        По этому выводу решаем: идти в шаг 2 или сначала что-то поправить.
+      </div>
+    </section>
+
+    <!-- ШАГ 2 -->
+    <section class="sec">
+      <div class="sec-head"><span class="sec-idx">2</span><h2>Конвертация в WebP + копия RU → CN</h2></div>
+
+      <p>Убедись, что поля <b>SOURCE / RU / CN</b> заполнены (как в шаге 0), префикс пустой (или нужный), размеры 1600/800, качество 80/75.</p>
+      <p>Нажми «Копировать» у блока «Шаг 2 — Конвертация в WebP», вставь в PowerShell, запусти.</p>
+
+      <h3>Что делает скрипт</h3>
+      <ul>
+        <li>создаёт <b>RU\WebP\desktop</b> и <b>RU\WebP\mobile</b>;</li>
+        <li>создаёт <b>CN\WebP\desktop</b> и <b>CN\WebP\mobile</b>;</li>
+        <li>берёт все <b>.jpg</b> / <b>.jpeg</b> / <b>.png</b> из SOURCE;</li>
+        <li>сохраняет каждый в двух размерах (desktop 1600 / quality 80, mobile 800 / quality 75);</li>
+        <li>копирует результат в CN (те же имена и структура).</li>
+      </ul>
+
+      <p style="margin-top:14px">Имена файлов сохраняются как в источнике (либо переименовываются по префиксу, если поле «Префикс» заполнено).</p>
+
+      <h3>Куда лягут файлы</h3>
+      <ul>
+        <li><span class="path">…\приборы неразрушающего контроля\RU\WebP\desktop\</span></li>
+        <li><span class="path">…\приборы неразрушающего контроля\RU\WebP\mobile\</span></li>
+        <li><span class="path">…\приборы неразрушающего контроля\CN\WebP\desktop\</span> — копия RU</li>
+        <li><span class="path">…\приборы неразрушающего контроля\CN\WebP\mobile\</span> — копия RU</li>
+      </ul>
+
+      <div class="note">
+        Ожидание: 10–30 секунд на ~30 файлов. Пустой вывод в консоли — норма.
+        Пришли «готово» — переходим к шагу 3 (проверка результата).
+      </div>
+    </section>
+
+  </main>
+</div>
+</body>
+</html>
